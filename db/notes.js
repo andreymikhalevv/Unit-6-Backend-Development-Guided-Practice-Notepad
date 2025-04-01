@@ -1,3 +1,9 @@
+/**
+ * @typedef Note
+ * @property {number} id - The unique identifier for the note.
+ * @property {string} text - The content of the note.
+ */
+
 const notes = [
   {
     id: 1,
@@ -41,4 +47,25 @@ const notes = [
   },
 ];
 
-module.exports = notes;
+export function getNotes() {
+  return notes;
+}
+
+/**
+ * @param {number} id - the ID of the note to find
+ * @returns {Note} the note with the given ID
+ * @returns {undefined} if no note with the given ID exists
+ */
+export function getNoteById(id) {
+  // TODO
+}
+
+/**
+ * Creates a note with the given text and appends it into `notes`.
+ * The ID of the created note is one greater than the ID of the last note.
+ * @param {string} text - the text of the note to add
+ * @returns {Note} the newly created note
+ */
+export function addNote(text) {
+  // TODO
+}

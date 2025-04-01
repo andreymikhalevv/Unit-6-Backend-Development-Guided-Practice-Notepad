@@ -1,134 +1,50 @@
-# Guided Practice - Notepad
+# Notepad
 
-This repo contains a barebones API that tracks a list of notes. In this guided practice, you'll set up error handling middleware and refactor the existing routes into a separate router.
+In this activity, you'll build an API that manages a list of notes.
 
-## Getting Started
+Test cases have been defined to guide you through this activity! Test your code with
+`npm run test`.
 
-1. Create a new repository using this one as a template.
-2. Clone down your repository and run `npm install` to install the dependencies.
-3. Start the development server with `npm run dev`.
-4. Test the requests in `.http`. They should all be working, _except_ for the POST request!
+## Build the data layer
 
-## Adding Middleware
+Once again, we are storing our data as an array in `db/notes.js`. This time,
+notice that we are exporting functions to interact with the data, rather than
+the data itself. This is a common practice to limit direct access to the data.
 
-1. Right before `app.listen`, add a catch-all middleware that calls `next` with a status of 404 and the message "Endpoint not found". This will be the default 404 middleware.
+1. Complete `getNoteById` to _find_ the note with the given id.
+2. Complete `addNote` to create a new note with the given text.
 
-   <details>
-   <summary>See solution</summary>
+## Organize API routes with an Express router
 
-   ```js
-   app.use((req, res, next) => {
-     next({ status: 404, message: "Endpoint not found." });
-   });
-   ```
+Once our data layer is complete, we can move on to serving that data with Express!
+[An Express router](https://expressjs.com/en/guide/routing.html#express-router) is
+a way to extract related middleware into a separate module which can then be exported
+and imported into the main app.
 
-  </details>
+3. In `api/notes.js`, create a new Express router and export it.
+4. Back in `app.js`, **use** body-parsing middleware so that it can parse JSON request
+   bodies.
+5. Import your newly created Express router and use it as the middleware for the
+   `/notes` route. Your app will now prepend `/notes` to the routes that you are
+   about to define in your router.
 
-2.  Right _after_ your new 404 middleware but _before_ `app.listen`, add a default error-handling middleware. Log the error to the console with `console.error`. The response status should default to 500, unless the error has a status. Similarly, the response message should default to "Sorry, something went wrong!", unless the error has a message.
+> [!WARNING]
+>
+> Remember that _middleware order matters_! Route-handling middleware should live
+> _after_ preprocessing middleware, such as logging middleware or body-parsing
+> middleware. Error-handling middleware should come _last_, after all other middleware.
 
-    <details>
-    <summary>See solution</summary>
+6. In your router, `GET /` should send the array of notes.
+7. `POST /`
+   1. Grab the `text` property from the request body. Make sure that you've also added
+      body-parsing middleware to the app so that it can parse JSON request bodies!
+   2. If the `text` was not provided, send the message "New note must have text." with
+      status 400.
+   3. If the text was provided, then create the note and send it back with status 201.
+8. `GET /:id`
+   1. Send the note with the given ID if it exists.
+   1. If the note with the ID was not found, send status 404 with a corresponding
+      message.
 
-    ```js
-    app.use((err, req, res, next) => {
-      console.error(err);
-      res.status(err.status ?? 500);
-      res.json(err.message ?? "Sorry, something went wrong!");
-    });
-    ```
-
-    </details>
-
-3.  The handlers for `GET /notes/:id` and `POST /notes` directly send an error response when the request fails. Refactor them to call `next` instead with the corresponding status and message.
-
-    <details>
-    <summary>See solution</summary>
-
-    ```diff
-    - res.status(404).send(`Note with id ${id} does not exist.`);
-    + next({ status: 404, message: `Note with id ${id} does not exist.` });
-    ```
-
-    ```diff
-    - res.status(400).send(`New note must have text.`);
-    + next({ status: 400, message: `New note must have text.` });
-    ```
-
-    </details>
-
-4.  Add middleware near the _top_ of the file to parse JSON. The `POST` request in `.http` should now work.
-
-    <details>
-    <summary>See solution</summary>
-
-    ```js
-    app.use(express.json());
-    ```
-
-    </details>
-
-At this point, every request in `.http` should work. Add more requests to make sure errors are handled correctly!
-
-## Refactoring to Router
-
-1. In `api/notes.js`, create a new Express Router and export it.
-
-   <details>
-   <summary>See solution</summary>
-
-   ```js
-   const express = require("express");
-   const router = express.Router();
-   module.exports = router;
-   ```
-
-   </details>
-
-2. Remove the `notes` import from `server.js`. Import the `notes` array into `api/notes.js` instead.
-
-   <details>
-   <summary>See solution</summary>
-
-   ```js
-   const notes = require("../data/notes");
-   ```
-
-   </details>
-
-3. Move the 3 `/notes` middleware from `server.js` into `api/notes.js`. Use the `router` variable instead of `app`, and remove `/notes` from the path of each middleware.
-
-   <details>
-   <summary>See solution</summary>
-
-   ```js
-   router.get("/", (req, res) => {
-     // unchanged
-   });
-
-   router.get("/:id", (req, res, next) => {
-     // unchanged
-   });
-
-   router.post("/", (req, res, next) => {
-     // unchanged
-   });
-   ```
-
-   </details>
-
-4. In `server.js`, where the `/notes` middleware used to be, add middleware to route `/notes` to the router exported from `api/notes.js`.
-
-   <details>
-   <summary>See solution</summary>
-
-   ```js
-   app.use("/notes", require("./api/notes"));
-   ```
-
-   </details>
-
-5. Test the requests in `.http` to ensure that they all still work.
-
-## Solution
-
-The final solution code can be viewed in the `solution` branch of the starter repository.
+If everything was done correctly, your app should now be able to handle requests to
+`GET /notes`, `POST /notes`, and `GET /notes/:id`. You should pass all test cases!
