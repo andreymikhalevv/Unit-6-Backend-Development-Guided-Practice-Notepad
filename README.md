@@ -36,11 +36,11 @@ and imported into the main app.
 
 6. In your router, `GET /` should send the array of notes.
 7. `POST /`
-   1. Grab the `text` property from the request body. Make sure that you've also added
-      body-parsing middleware to the app so that it can parse JSON request bodies!
-   2. If the `text` was not provided, send the message "New note must have text." with
+   1. If the request does not have a body, send the message "Request must have a body."
+      with status 400.
+   2. If `text` is not provided, send the message "New note must have text." with
       status 400.
-   3. If the text was provided, then create the note and send it back with status 201.
+   3. If the text is provided, then create the note and send it back with status 201.
 8. `GET /:id`
    1. Send the note with the given ID if it exists.
    1. If the note with the ID was not found, send status 404 with a corresponding

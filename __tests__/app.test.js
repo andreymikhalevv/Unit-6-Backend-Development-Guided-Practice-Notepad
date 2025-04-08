@@ -22,7 +22,13 @@ test("GET /notes sends back the array of notes", async () => {
 });
 
 describe("POST /notes", () => {
-  it("sends 400 if it is unable to get `text` from the request body", async () => {
+  it("sends 400 if request does not have a body", async () => {
+    const response = await request(app).post("/notes");
+    expect(response.status).toBe(400);
+    expect(response.text).toBe("Request must have a body.");
+  });
+
+  it("sends 400 if text is not provided in the request body", async () => {
     const response = await request(app).post("/notes").send({});
     expect(response.status).toBe(400);
     expect(response.text).toBe("New note must have text.");
