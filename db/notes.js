@@ -46,7 +46,7 @@ const notes = [
     text: "Ad aliqua reprehenderit consectetur consequat nostrud.",
   },
 ];
-
+//STEP 1: export a function `getNotes` that returns the `notes` array
 export function getNotes() {
   return notes;
 }
@@ -56,10 +56,19 @@ export function getNotes() {
  * @returns {Note} the note with the given ID
  * @returns {undefined} if no note with the given ID exists
  */
+
+//
+//
+//
+// STEP 2: export a function `getNoteById` that takes in an ID and returns the note with that ID, or `undefined` if no such note exists
 export function getNoteById(id) {
   // TODO
+  return notes.find((note) => note.id === id);
 }
-
+//
+//
+//
+//
 /**
  * Creates a note with the given text and appends it into `notes`.
  * The ID of the created note is one greater than the ID of the last note.
@@ -68,4 +77,10 @@ export function getNoteById(id) {
  */
 export function addNote(text) {
   // TODO
+  const newNote = {
+    id: notes.length + 1,
+    text,
+  };
+  notes.push(newNote);
+  return newNote;
 }
